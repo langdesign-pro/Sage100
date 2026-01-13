@@ -1,0 +1,3138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self';">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Business Manager ERP - Sage 100 i7 Advanced</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f2f5;
+    }
+
+    .app-container {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .company-selector {
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: white;
+      border-radius: 4px;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .company-selector option {
+      color: #333;
+    }
+
+    .lang-btn {
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.3s;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    .lang-btn.active {
+      background: rgba(255,255,255,0.5);
+      font-weight: bold;
+    }
+
+    .notification-badge {
+      background: #e74c3c;
+      color: white;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* MAIN CONTENT */
+    .main-content {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      gap: 0;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 200px;
+      background: #2c3e50;
+      color: white;
+      overflow-y: auto;
+      flex-shrink: 0;
+      border-right: 1px solid #1a252f;
+    }
+
+    .sidebar-section {
+      padding: 0;
+      margin: 0;
+    }
+
+    .sidebar-title {
+      padding: 12px 15px;
+      background: #1a252f;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #bdc3c7;
+      border-bottom: 1px solid #0f1419;
+    }
+
+    .sidebar-item {
+      padding: 10px 15px;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .sidebar-item:hover {
+      background: #34495e;
+      border-left-color: #3498db;
+    }
+
+    .sidebar-item.active {
+      background: #3498db;
+      border-left-color: #2980b9;
+      font-weight: 600;
+    }
+
+    /* CONTENT AREA */
+    .content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .content-header {
+      padding: 15px 20px;
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+      flex-shrink: 0;
+    }
+
+    .content-header h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #2c3e50;
+    }
+
+    .content-header p {
+      margin: 5px 0 0 0;
+      font-size: 12px;
+      color: #7f8c8d;
+    }
+
+    /* CONTENT BODY */
+    .content-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #f0f2f5;
+    }
+
+    .content-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .content-body::-webkit-scrollbar-track {
+      background: #e0e0e0;
+    }
+
+    .content-body::-webkit-scrollbar-thumb {
+      background: #bdc3c7;
+      border-radius: 3px;
+    }
+
+    .content-body::-webkit-scrollbar-thumb:hover {
+      background: #95a5a6;
+    }
+
+    /* SECTIONS */
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* FORMS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 12px;
+      margin-bottom: 5px;
+      color: #2c3e50;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 10px;
+      border: 1px solid #bdc3c7;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.1);
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    /* BUTTONS */
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: #3498db;
+      color: white;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .btn-primary:hover {
+      background: #2980b9;
+    }
+
+    .btn-secondary {
+      background: #95a5a6;
+      color: white;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .btn-secondary:hover {
+      background: #7f8c8d;
+    }
+
+    .btn-success {
+      background: #27ae60;
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #229954;
+    }
+
+    .btn-danger {
+      background: #e74c3c;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #c0392b;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 11px;
+      min-width: 80px;
+    }
+
+    /* TABLES */
+    .table-container {
+      background: white;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    thead {
+      background: #ecf0f1;
+      border-bottom: 2px solid #bdc3c7;
+    }
+
+    th {
+      padding: 10px;
+      text-align: left;
+      font-weight: 600;
+      color: #2c3e50;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #ecf0f1;
+      color: #34495e;
+    }
+
+    tbody tr:hover {
+      background: #f8f9fa;
+    }
+
+    /* ALERTS */
+    .alert {
+      padding: 12px 15px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      display: none;
+      font-size: 13px;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.success {
+      background: #d5f4e6;
+      color: #27ae60;
+      border-left: 4px solid #27ae60;
+    }
+
+    .alert.warning {
+      background: #fef5e7;
+      color: #f39c12;
+      border-left: 4px solid #f39c12;
+    }
+
+    .alert.danger {
+      background: #fadbd8;
+      color: #e74c3c;
+      border-left: 4px solid #e74c3c;
+    }
+
+    .alert.info {
+      background: #d6eaf8;
+      color: #3498db;
+      border-left: 4px solid #3498db;
+    }
+
+    /* DASHBOARD */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .dashboard-card {
+      background: white;
+      padding: 20px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .dashboard-card h3 {
+      font-size: 12px;
+      color: #7f8c8d;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .dashboard-card .value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+
+    .dashboard-card.alert-card {
+      border-left: 4px solid #e74c3c;
+      background: #fadbd8;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid #ecf0f1;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      padding: 12px 20px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      font-weight: 600;
+      color: #7f8c8d;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      color: #3498db;
+    }
+
+    .tab.active {
+      color: #3498db;
+      border-bottom-color: #3498db;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 4px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+
+    .modal-close {
+      float: right;
+      font-size: 24px;
+      cursor: pointer;
+      color: #7f8c8d;
+    }
+
+    /* MOBILE RESPONSIVE */
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 160px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        max-height: 50px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        display: flex;
+        flex-direction: row;
+      }
+
+      .sidebar-section {
+        display: flex;
+        flex-direction: row;
+      }
+
+      .sidebar-title {
+        display: none;
+      }
+
+      .sidebar-item {
+        white-space: nowrap;
+        padding: 10px 12px;
+        border-left: none;
+        border-bottom: 3px solid transparent;
+      }
+
+      .sidebar-item:hover, .sidebar-item.active {
+        border-left: none;
+        border-bottom-color: #3498db;
+      }
+
+      .content-area {
+        flex: 1;
+      }
+
+      .header {
+        padding: 10px 15px;
+      }
+
+      .header-title {
+        font-size: 16px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .content-header {
+        padding: 12px 15px;
+      }
+
+      .content-header h2 {
+        font-size: 18px;
+      }
+
+      .content-body {
+        padding: 15px;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      th, td {
+        padding: 8px;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header {
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+      }
+
+      .header-controls {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-group {
+        flex-direction: column;
+      }
+
+      .btn-primary, .btn-secondary {
+        width: 100%;
+      }
+
+      table {
+        font-size: 10px;
+      }
+
+      th, td {
+        padding: 6px;
+      }
+
+      .modal-content {
+        width: 95%;
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-title">Business Manager ERP - Sage 100 i7 Advanced</div>
+    <div class="header-controls">
+      <select id="companySelector" class="company-selector" onchange="selectCompany(this.value)">
+        <option value="">Select Company</option>
+      </select>
+      <div class="notification-badge" id="notificationBadge" onclick="showNotifications()" title="Alerts & Notifications">0</div>
+      <button class="lang-btn active" id="langEnBtn" onclick="setLanguage('en')">EN</button>
+      <button class="lang-btn" id="langFrBtn" onclick="setLanguage('fr')">FR</button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title" id="sidebarFinance">Finance</div>
+        <div class="sidebar-item active" onclick="navigateTo('dashboard')" id="navDashboard">Dashboard</div>
+        <div class="sidebar-item" onclick="navigateTo('company')" id="navCompany">Company Setup</div>
+        <div class="sidebar-item" onclick="navigateTo('generalLedger')" id="navGL">General Ledger</div>
+        <div class="sidebar-item" onclick="navigateTo('journalEntries')" id="navJournal">Journal Entries</div>
+        <div class="sidebar-item" onclick="navigateTo('accountsPayable')" id="navAP">Accounts Payable</div>
+        <div class="sidebar-item" onclick="navigateTo('accountsReceivable')" id="navAR">Accounts Receivable</div>
+        <div class="sidebar-item" onclick="navigateTo('bankReconciliation')" id="navBank">Bank Reconciliation</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title" id="sidebarSales">Sales</div>
+        <div class="sidebar-item" onclick="navigateTo('salesOrder')" id="navSalesOrder">Sales Orders</div>
+        <div class="sidebar-item" onclick="navigateTo('invoicing')" id="navInvoicing">Invoicing</div>
+        <div class="sidebar-item" onclick="navigateTo('customers')" id="navCustomers">Customers</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title" id="sidebarPurchase">Purchase</div>
+        <div class="sidebar-item" onclick="navigateTo('purchaseOrder')" id="navPurchaseOrder">Purchase Orders</div>
+        <div class="sidebar-item" onclick="navigateTo('vendors')" id="navVendors">Vendors</div>
+        <div class="sidebar-item" onclick="navigateTo('receiving')" id="navReceiving">Receiving</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title" id="sidebarInventory">Inventory</div>
+        <div class="sidebar-item" onclick="navigateTo('inventory')" id="navInventory">Inventory Items</div>
+        <div class="sidebar-item" onclick="navigateTo('stockMovement')" id="navStockMovement">Stock Movement</div>
+        <div class="sidebar-item" onclick="navigateTo('bom')" id="navBOM">Bill of Materials</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title" id="sidebarAssets">Assets</div>
+        <div class="sidebar-item" onclick="navigateTo('fixedAssets')" id="navFixedAssets">Fixed Assets</div>
+        <div class="sidebar-item" onclick="navigateTo('depreciation')" id="navDepreciation">Depreciation</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title" id="sidebarReports">Reports</div>
+        <div class="sidebar-item" onclick="navigateTo('reports')" id="navReports">Financial Reports</div>
+        <div class="sidebar-item" onclick="navigateTo('analytics')" id="navAnalytics">Analytics</div>
+      </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content-area">
+      <div class="content-header">
+        <h2 id="contentTitle">Dashboard</h2>
+        <p id="contentSubtitle">Welcome to Business Manager ERP</p>
+      </div>
+
+      <div class="content-body">
+        <!-- DASHBOARD SECTION -->
+        <div id="dashboard" class="section active">
+          <div class="alert" id="dashboardAlert"></div>
+          <div id="alertsContainer"></div>
+          <div class="dashboard-grid">
+            <div class="dashboard-card">
+              <h3 id="lblTotalRevenue">Total Revenue</h3>
+              <div class="value" id="totalRevenue">$0</div>
+            </div>
+            <div class="dashboard-card">
+              <h3 id="lblTotalExpenses">Total Expenses</h3>
+              <div class="value" id="totalExpenses">$0</div>
+            </div>
+            <div class="dashboard-card">
+              <h3 id="lblInventoryValue">Inventory Value</h3>
+              <div class="value" id="inventoryValue">$0</div>
+            </div>
+            <div class="dashboard-card">
+              <h3 id="lblOutstandingAR">Outstanding AR</h3>
+              <div class="value" id="outstandingAR">$0</div>
+            </div>
+            <div class="dashboard-card">
+              <h3 id="lblOutstandingAP">Outstanding AP</h3>
+              <div class="value" id="outstandingAP">$0</div>
+            </div>
+            <div class="dashboard-card">
+              <h3 id="lblNetProfit">Net Profit</h3>
+              <div class="value" id="netProfit">$0</div>
+            </div>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th id="thRecentTransactions">Recent Transactions</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Type</th>
+                </tr>
+              </thead>
+              <tbody id="recentTransactions">
+                <tr><td colspan="4" style="text-align:center; color:#7f8c8d;">No transactions yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- COMPANY SECTION -->
+        <div id="company" class="section">
+          <div class="alert" id="companyAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblCompanyName">Company Name</label>
+              <input type="text" id="companyName" placeholder="Enter company name">
+            </div>
+            <div class="form-group">
+              <label id="lblBusinessType">Business Type</label>
+              <select id="businessType"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblLegalForm">Legal Form</label>
+              <select id="legalForm"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblCurrency">Currency</label>
+              <select id="currency"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblCountry">Country</label>
+              <input type="text" id="country" value="Guinea">
+            </div>
+            <div class="form-group">
+              <label id="lblFiscalStart">Fiscal Year Start</label>
+              <input type="date" id="fiscalStart">
+            </div>
+            <div class="form-group full">
+              <label id="lblAddress">Address</label>
+              <textarea id="address" placeholder="Enter company address" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="saveCompany()" id="btnSaveCompany">Save Company</button>
+            <button class="btn-danger" onclick="deleteCurrentCompany()" id="btnDeleteCompany">Delete Company</button>
+          </div>
+          <div class="table-container" style="margin-top: 20px;">
+            <h3 style="padding: 10px; font-size: 14px;">Saved Companies</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Currency</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="companiesTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- GENERAL LEDGER SECTION -->
+        <div id="generalLedger" class="section">
+          <div class="alert" id="glAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblAccNumber">Account Number</label>
+              <input type="text" id="accNumber" placeholder="e.g., 1000">
+            </div>
+            <div class="form-group">
+              <label id="lblAccName">Account Name</label>
+              <input type="text" id="accName" placeholder="e.g., Cash">
+            </div>
+            <div class="form-group">
+              <label id="lblAccType">Account Type</label>
+              <select id="accType"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblAccSubtype">Account Subtype</label>
+              <select id="accSubtype">
+                <option value="Current">Current</option>
+                <option value="Fixed">Fixed</option>
+                <option value="Operating">Operating</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label id="lblAccBalance">Initial Balance</label>
+              <input type="number" id="accBalance" placeholder="0.00" step="0.01">
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addAccount()" id="btnAddAccount">Add Account</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th id="thAccNumber">Number</th>
+                  <th id="thAccName">Name</th>
+                  <th id="thAccType">Type</th>
+                  <th id="thAccBalance">Balance</th>
+                </tr>
+              </thead>
+              <tbody id="accountsTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- JOURNAL ENTRIES SECTION -->
+        <div id="journalEntries" class="section">
+          <div class="alert" id="journalAlert"></div>
+          <div class="tabs">
+            <div class="tab active" onclick="switchTab('manualJournal')">Manual Entry</div>
+            <div class="tab" onclick="switchTab('autoJournal')">Auto-Generated</div>
+          </div>
+          <div id="manualJournal" class="tab-content active">
+            <div class="form-grid">
+              <div class="form-group">
+                <label id="lblJournalDebitAccount">Debit Account</label>
+                <select id="journalDebitAccount"></select>
+              </div>
+              <div class="form-group">
+                <label id="lblJournalDebitAmount">Debit Amount</label>
+                <input type="number" id="journalDebitAmount" placeholder="0.00" step="0.01">
+              </div>
+              <div class="form-group">
+                <label id="lblJournalCreditAccount">Credit Account</label>
+                <select id="journalCreditAccount"></select>
+              </div>
+              <div class="form-group">
+                <label id="lblJournalCreditAmount">Credit Amount</label>
+                <input type="number" id="journalCreditAmount" placeholder="0.00" step="0.01">
+              </div>
+              <div class="form-group full">
+                <label id="lblJournalDescription">Description</label>
+                <textarea id="journalDescription" placeholder="Enter entry description" rows="2"></textarea>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button class="btn-primary" onclick="addJournalEntry()" id="btnAddJournalEntry">Post Entry</button>
+            </div>
+          </div>
+          <div id="autoJournal" class="tab-content">
+            <p id="lblAutoGenerated" style="margin-bottom: 15px; font-size: 13px; color: #7f8c8d;">Auto-generated journal entries from transactions:</p>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Ref</th>
+                    <th>Description</th>
+                    <th>Debit</th>
+                    <th>Credit</th>
+                    <th>Source</th>
+                  </tr>
+                </thead>
+                <tbody id="autoJournalTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACCOUNTS PAYABLE SECTION -->
+        <div id="accountsPayable" class="section">
+          <div class="alert" id="apAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblAPVendor">Vendor</label>
+              <select id="apVendor"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblAPAmount">Amount</label>
+              <input type="number" id="apAmount" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+              <label id="lblAPDueDate">Due Date</label>
+              <input type="date" id="apDueDate">
+            </div>
+            <div class="form-group full">
+              <label id="lblAPDescription">Description</label>
+              <textarea id="apDescription" placeholder="Enter description" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addPayable()" id="btnAddPayable">Add Payable</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Vendor</th>
+                  <th>Amount</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="payablesTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ACCOUNTS RECEIVABLE SECTION -->
+        <div id="accountsReceivable" class="section">
+          <div class="alert" id="arAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblARCustomer">Customer</label>
+              <select id="arCustomer"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblARAmount">Amount</label>
+              <input type="number" id="arAmount" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+              <label id="lblARDueDate">Due Date</label>
+              <input type="date" id="arDueDate">
+            </div>
+            <div class="form-group full">
+              <label id="lblARDescription">Description</label>
+              <textarea id="arDescription" placeholder="Enter description" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addReceivable()" id="btnAddReceivable">Add Receivable</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Customer</th>
+                  <th>Amount</th>
+                  <th>Due Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="receivablesTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BANK RECONCILIATION SECTION -->
+        <div id="bankReconciliation" class="section">
+          <div class="alert" id="bankAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblBankAccount">Bank Account</label>
+              <select id="bankAccount"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblBankBalance">Bank Statement Balance</label>
+              <input type="number" id="bankBalance" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+              <label id="lblBookBalance">Book Balance</label>
+              <input type="number" id="bookBalance" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+              <label id="lblReconciliationDate">Reconciliation Date</label>
+              <input type="date" id="reconciliationDate">
+            </div>
+            <div class="form-group full">
+              <label id="lblReconciliationNotes">Notes</label>
+              <textarea id="reconciliationNotes" placeholder="Enter notes" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addBankReconciliation()" id="btnAddBankReconciliation">Save Reconciliation</button>
+            <button class="btn-secondary" onclick="autoReconcile()" id="btnAutoReconcile">Auto-Reconcile</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Account</th>
+                  <th>Bank Bal</th>
+                  <th>Book Bal</th>
+                  <th>Date</th>
+                  <th>Diff</th>
+                </tr>
+              </thead>
+              <tbody id="bankReconciliationTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SALES ORDER SECTION -->
+        <div id="salesOrder" class="section">
+          <div class="alert" id="soAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblSOCustomer">Customer</label>
+              <select id="soCustomer"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblSOProduct">Product</label>
+              <select id="soProduct"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblSOQuantity">Quantity</label>
+              <input type="number" id="soQuantity" placeholder="0" step="1">
+            </div>
+            <div class="form-group">
+              <label id="lblSOUnitPrice">Unit Price</label>
+              <input type="number" id="soUnitPrice" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+              <label id="lblSOOrderDate">Order Date</label>
+              <input type="date" id="soOrderDate">
+            </div>
+            <div class="form-group">
+              <label id="lblSODeliveryDate">Delivery Date</label>
+              <input type="date" id="soDeliveryDate">
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addSalesOrder()" id="btnAddSalesOrder">Create Sales Order</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th id="thSOCustomer">Customer</th>
+                  <th id="thSOProduct">Product</th>
+                  <th id="thSOQuantity">Qty</th>
+                  <th id="thSOTotal">Total</th>
+                  <th id="thSOStatus">Status</th>
+                  <th id="thSOAction">Action</th>
+                </tr>
+              </thead>
+              <tbody id="salesOrderTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- INVOICING SECTION -->
+        <div id="invoicing" class="section">
+          <div class="alert" id="invoiceAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblInvoiceCustomer">Customer</label>
+              <select id="invoiceCustomer"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblInvoiceNo">Invoice Number</label>
+              <input type="text" id="invoiceNo" placeholder="Auto-generated">
+            </div>
+            <div class="form-group">
+              <label id="lblInvoiceDate">Invoice Date</label>
+              <input type="date" id="invoiceDate">
+            </div>
+            <div class="form-group">
+              <label id="lblInvoiceDueDate2">Due Date</label>
+              <input type="date" id="invoiceDueDate2">
+            </div>
+            <div class="form-group">
+              <label id="lblInvoiceAmount2">Amount</label>
+              <input type="number" id="invoiceAmount2" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+              <label id="lblInvoiceTax">Tax (%)</label>
+              <input type="number" id="invoiceTax" placeholder="0" step="0.01">
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addInvoice()" id="btnAddInvoice">Create Invoice</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th id="thInvoiceNo">Invoice #</th>
+                  <th id="thInvoiceCustomer">Customer</th>
+                  <th id="thInvoiceAmount">Amount</th>
+                  <th id="thInvoiceDate">Date</th>
+                  <th id="thInvoiceStatus">Status</th>
+                  <th id="thInvoiceAction">Action</th>
+                </tr>
+              </thead>
+              <tbody id="invoiceTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CUSTOMERS SECTION -->
+        <div id="customers" class="section">
+          <div class="alert" id="customerAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblCustName">Customer Name</label>
+              <input type="text" id="custName" placeholder="Enter customer name">
+            </div>
+            <div class="form-group">
+              <label id="lblCustCode">Customer Code</label>
+              <input type="text" id="custCode" placeholder="e.g., CUST001">
+            </div>
+            <div class="form-group">
+              <label id="lblCustEmail">Email</label>
+              <input type="email" id="custEmail" placeholder="customer@example.com">
+            </div>
+            <div class="form-group">
+              <label id="lblCustPhone">Phone</label>
+              <input type="tel" id="custPhone" placeholder="+1 (555) 000-0000">
+            </div>
+            <div class="form-group">
+              <label id="lblCustType">Customer Type</label>
+              <select id="custType">
+                <option value="Retail">Retail</option>
+                <option value="Wholesale">Wholesale</option>
+                <option value="Corporate">Corporate</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label id="lblCustCreditLimit">Credit Limit</label>
+              <input type="number" id="custCreditLimit" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group full">
+              <label id="lblCustAddress">Address</label>
+              <textarea id="custAddress" placeholder="Enter customer address" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addCustomer()" id="btnAddCustomer">Add Customer</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th id="thCustName">Name</th>
+                  <th id="thCustCode">Code</th>
+                  <th id="thCustType">Type</th>
+                  <th id="thCustCreditLimit">Credit Limit</th>
+                </tr>
+              </thead>
+              <tbody id="customersTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PURCHASE ORDER SECTION -->
+        <div id="purchaseOrder" class="section">
+          <div class="alert" id="poAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblPOVendor">Vendor</label>
+              <select id="poVendor"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblPOProduct">Product</label>
+              <select id="poProduct"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblPOQuantity">Quantity</label>
+              <input type="number" id="poQuantity" placeholder="0" step="1">
+            </div>
+            <div class="form-group">
+              <label id="lblPOUnitPrice">Unit Price</label>
+              <input type="number" id="poUnitPrice" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+              <label id="lblPOOrderDate">Order Date</label>
+              <input type="date" id="poOrderDate">
+            </div>
+            <div class="form-group">
+              <label id="lblPODeliveryDate">Expected Delivery</label>
+              <input type="date" id="poDeliveryDate">
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addPurchaseOrder()" id="btnAddPurchaseOrder">Create Purchase Order</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th id="thPOVendor">Vendor</th>
+                  <th id="thPOProduct">Product</th>
+                  <th id="thPOQuantity">Qty</th>
+                  <th id="thPOTotal">Total</th>
+                  <th id="thPOStatus">Status</th>
+                  <th id="thPOAction">Action</th>
+                </tr>
+              </thead>
+              <tbody id="purchaseOrderTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VENDORS SECTION -->
+        <div id="vendors" class="section">
+          <div class="alert" id="vendorAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblVendName">Vendor Name</label>
+              <input type="text" id="vendName" placeholder="Enter vendor name">
+            </div>
+            <div class="form-group">
+              <label id="lblVendCode">Vendor Code</label>
+              <input type="text" id="vendCode" placeholder="e.g., VEN001">
+            </div>
+            <div class="form-group">
+              <label id="lblVendEmail">Email</label>
+              <input type="email" id="vendEmail" placeholder="vendor@example.com">
+            </div>
+            <div class="form-group">
+              <label id="lblVendPhone">Phone</label>
+              <input type="tel" id="vendPhone" placeholder="+1 (555) 000-0000">
+            </div>
+            <div class="form-group">
+              <label id="lblVendCategory">Category</label>
+              <select id="vendCategory">
+                <option value="Suppliers">Suppliers</option>
+                <option value="Service Providers">Service Providers</option>
+                <option value="Contractors">Contractors</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label id="lblVendPaymentTerms">Payment Terms</label>
+              <select id="vendPaymentTerms">
+                <option value="Net 30">Net 30</option>
+                <option value="Net 60">Net 60</option>
+                <option value="Due on Receipt">Due on Receipt</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label id="lblVendAddress">Address</label>
+              <textarea id="vendAddress" placeholder="Enter vendor address" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addVendor()" id="btnAddVendor">Add Vendor</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th id="thVendName">Name</th>
+                  <th id="thVendCode">Code</th>
+                  <th id="thVendCategory">Category</th>
+                  <th id="thVendPaymentTerms">Payment Terms</th>
+                </tr>
+              </thead>
+              <tbody id="vendorsTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RECEIVING SECTION -->
+        <div id="receiving" class="section">
+          <div class="alert" id="receivingAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblReceivingPO">Purchase Order</label>
+              <select id="receivingPO"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblReceivingQty">Quantity Received</label>
+              <input type="number" id="receivingQty" placeholder="0" step="1">
+            </div>
+            <div class="form-group">
+              <label id="lblReceivingDate">Receiving Date</label>
+              <input type="date" id="receivingDate">
+            </div>
+            <div class="form-group full">
+              <label id="lblReceivingNotes">Notes</label>
+              <textarea id="receivingNotes" placeholder="Enter notes" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addReceiving()" id="btnAddReceiving">Record Receiving</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>PO Ref</th>
+                  <th>Qty</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="receivingTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- INVENTORY SECTION -->
+        <div id="inventory" class="section">
+          <div class="alert" id="inventoryAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblItemCode">Item Code</label>
+              <input type="text" id="itemCode" placeholder="e.g., ITEM001">
+            </div>
+            <div class="form-group">
+              <label id="lblItemName">Item Name</label>
+              <input type="text" id="itemName" placeholder="Enter item name">
+            </div>
+            <div class="form-group">
+              <label id="lblItemCategory">Category</label>
+              <select id="itemCategory">
+                <option value="Raw Materials">Raw Materials</option>
+                <option value="Finished Goods">Finished Goods</option>
+                <option value="Packaging">Packaging</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label id="lblItemQuantity">Quantity</label>
+              <input type="number" id="itemQuantity" placeholder="0" step="1">
+            </div>
+            <div class="form-group">
+              <label id="lblItemUnitPrice">Unit Price</label>
+              <input type="number" id="itemUnitPrice" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+              <label id="lblItemReorderPoint">Reorder Point</label>
+              <input type="number" id="itemReorderPoint" placeholder="0" step="1">
+            </div>
+            <div class="form-group">
+              <label id="lblItemLocation">Location</label>
+              <input type="text" id="itemLocation" placeholder="e.g., Warehouse A">
+            </div>
+            <div class="form-group">
+              <label id="lblItemSerialNumber">Serial Number</label>
+              <input type="text" id="itemSerialNumber" placeholder="Optional">
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addInventoryItem()" id="btnAddInventoryItem">Add Item</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th id="thItemCode">Code</th>
+                  <th id="thItemName">Name</th>
+                  <th id="thItemQuantity">Qty</th>
+                  <th id="thItemUnitPrice">Price</th>
+                  <th id="thItemLocation">Location</th>
+                  <th id="thItemStatus">Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- STOCK MOVEMENT SECTION -->
+        <div id="stockMovement" class="section">
+          <div class="alert" id="stockMovementAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblMovementItem">Item</label>
+              <select id="movementItem"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblMovementType">Movement Type</label>
+              <select id="movementType">
+                <option value="In">Stock In</option>
+                <option value="Out">Stock Out</option>
+                <option value="Adjustment">Adjustment</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label id="lblMovementQuantity">Quantity</label>
+              <input type="number" id="movementQuantity" placeholder="0" step="1">
+            </div>
+            <div class="form-group">
+              <label id="lblMovementDate">Date</label>
+              <input type="date" id="movementDate">
+            </div>
+            <div class="form-group full">
+              <label id="lblMovementReason">Reason</label>
+              <textarea id="movementReason" placeholder="Enter reason" rows="2"></textarea>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addStockMovement()" id="btnAddStockMovement">Record Movement</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Item</th>
+                  <th>Type</th>
+                  <th>Qty</th>
+                  <th>Date</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody id="stockMovementTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BILL OF MATERIALS SECTION -->
+        <div id="bom" class="section">
+          <div class="alert" id="bomAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblBOMCode">BOM Code</label>
+              <input type="text" id="bomCode" placeholder="e.g., BOM001">
+            </div>
+            <div class="form-group">
+              <label id="lblBOMName">BOM Name</label>
+              <input type="text" id="bomName" placeholder="Enter BOM name">
+            </div>
+            <div class="form-group">
+              <label id="lblBOMFinishedProduct">Finished Product</label>
+              <select id="bomFinishedProduct"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblBOMComponent">Component</label>
+              <select id="bomComponent"></select>
+            </div>
+            <div class="form-group">
+              <label id="lblBOMComponentQty">Component Qty</label>
+              <input type="number" id="bomComponentQty" placeholder="0" step="0.01">
+            </div>
+            <div class="form-group">
+              <label id="lblBOMUnitOfMeasure">Unit of Measure</label>
+              <select id="bomUnitOfMeasure">
+                <option value="Units">Units</option>
+                <option value="Kg">Kg</option>
+                <option value="Liters">Liters</option>
+                <option value="Meters">Meters</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addBOM()" id="btnAddBOM">Add BOM</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Code</th>
+                  <th>Name</th>
+                  <th>Product</th>
+                  <th>Component</th>
+                  <th>Qty</th>
+                </tr>
+              </thead>
+              <tbody id="bomTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- FIXED ASSETS SECTION -->
+        <div id="fixedAssets" class="section">
+          <div class="alert" id="faAlert"></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblAssetCode">Asset Code</label>
+              <input type="text" id="assetCode" placeholder="e.g., ASSET001">
+            </div>
+            <div class="form-group">
+              <label id="lblAssetName">Asset Name</label>
+              <input type="text" id="assetName" placeholder="Enter asset name">
+            </div>
+            <div class="form-group">
+              <label id="lblAssetCategory">Category</label>
+              <select id="assetCategory">
+                <option value="Buildings">Buildings</option>
+                <option value="Machinery">Machinery</option>
+                <option value="Vehicles">Vehicles</option>
+                <option value="IT Equipment">IT Equipment</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label id="lblAssetPurchaseDate">Purchase Date</label>
+              <input type="date" id="assetPurchaseDate">
+            </div>
+            <div class="form-group">
+              <label id="lblAssetCost">Purchase Cost</label>
+              <input type="number" id="assetCost" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+              <label id="lblAssetUsefulLife">Useful Life (Years)</label>
+              <input type="number" id="assetUsefulLife" placeholder="0" step="1">
+            </div>
+            <div class="form-group">
+              <label id="lblAssetSalvageValue">Salvage Value</label>
+              <input type="number" id="assetSalvageValue" placeholder="0.00" step="0.01">
+            </div>
+            <div class="form-group">
+              <label id="lblAssetDepreciationMethod">Depreciation Method</label>
+              <select id="assetDepreciationMethod">
+                <option value="Straight Line">Straight Line</option>
+                <option value="Declining Balance">Declining Balance</option>
+                <option value="Units of Production">Units of Production</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="addFixedAsset()" id="btnAddFixedAsset">Add Asset</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th id="thAssetCode">Code</th>
+                  <th id="thAssetName">Name</th>
+                  <th id="thAssetCategory">Category</th>
+                  <th id="thAssetCost">Cost</th>
+                  <th id="thAssetUsefulLife">Useful Life</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="fixedAssetsTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- DEPRECIATION SECTION -->
+        <div id="depreciation" class="section">
+          <div class="alert" id="depreciationAlert"></div>
+          <div class="btn-group">
+            <button class="btn-success" onclick="autoCalculateDepreciation()" id="btnAutoCalculateDepreciation">Auto-Calculate All Depreciation</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th id="thDepreciationAsset">Asset</th>
+                  <th id="thDepreciationPeriod">Period</th>
+                  <th id="thDepreciationAmount">Amount</th>
+                  <th id="thAccumulatedDepreciation">Accumulated</th>
+                  <th id="thBookValue">Book Value</th>
+                </tr>
+              </thead>
+              <tbody id="depreciationTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- REPORTS SECTION -->
+        <div id="reports" class="section">
+          <div class="form-grid">
+            <div class="form-group">
+              <label id="lblReportType">Report Type</label>
+              <select id="reportType">
+                <option value="Income Statement">Income Statement</option>
+                <option value="Balance Sheet">Balance Sheet</option>
+                <option value="Cash Flow">Cash Flow</option>
+                <option value="Trial Balance">Trial Balance</option>
+                <option value="Accounts Payable Aging">Accounts Payable Aging</option>
+                <option value="Accounts Receivable Aging">Accounts Receivable Aging</option>
+                <option value="Inventory Valuation">Inventory Valuation</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label id="lblReportPeriod">Period</label>
+              <input type="month" id="reportPeriod">
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="generateReport()" id="btnGenerateReport">Generate Report</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th id="thReportType">Report Type</th>
+                  <th id="thReportPeriod">Period</th>
+                  <th id="thReportGeneratedDate">Generated Date</th>
+                  <th id="thReportAction">Action</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ANALYTICS SECTION -->
+        <div id="analytics" class="section">
+          <div class="dashboard-grid">
+            <div class="dashboard-card">
+              <h3 id="lblSalesGrowth">Sales Growth</h3>
+              <div class="value" id="salesGrowth">0%</div>
+            </div>
+            <div class="dashboard-card">
+              <h3 id="lblProfitMargin">Profit Margin</h3>
+              <div class="value" id="profitMargin">0%</div>
+            </div>
+            <div class="dashboard-card">
+              <h3 id="lblInventoryTurnover">Inventory Turnover</h3>
+              <div class="value" id="inventoryTurnover">0</div>
+            </div>
+            <div class="dashboard-card">
+              <h3 id="lblPayablesDays">Payables Days</h3>
+              <div class="value" id="payablesDays">0</div>
+            </div>
+            <div class="dashboard-card">
+              <h3 id="lblReceivablesDays">Receivables Days</h3>
+              <div class="value" id="receivablesDays">0</div>
+            </div>
+            <div class="dashboard-card">
+              <h3 id="lblAssetTurnover">Asset Turnover</h3>
+              <div class="value" id="assetTurnover">0</div>
+            </div>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th id="thMetric">Metric</th>
+                  <th id="thValue">Value</th>
+                  <th id="thTrend">Trend</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS MODAL -->
+<div id="notificationsModal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeNotifications()">&times;</span>
+    <div class="modal-header" id="lblNotifications">Alerts & Notifications</div>
+    <div id="notificationsContent"></div>
+  </div>
+</div>
+
+<script>
+
+    // Security: XSS Sanitization
+    function sanitize(str) {
+      if (str === null || str === undefined) return '';
+      if (typeof str !== 'string') str = String(str);
+      const temp = document.createElement('div');
+      temp.textContent = str;
+      return temp.innerHTML;
+    }
+
+    // Security: Input Validation Helper
+    function validateInput(value, type, options = {}) {
+      if (options.required && (!value || value.trim() === '')) return false;
+      if (!value) return true;
+      
+      switch(type) {
+        case 'email':
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+        case 'phone':
+          return /^[\d\s\-\+\(\)]+$/.test(value);
+        case 'number':
+          const n = parseFloat(value);
+          if (isNaN(n)) return false;
+          if (options.min !== undefined && n < options.min) return false;
+          if (options.max !== undefined && n > options.max) return false;
+          return true;
+        default:
+          return true;
+      }
+    }
+    
+// ==================== TRANSLATIONS ====================
+const translations = {
+  en: {
+    companyType: ['Trading', 'Services', 'Manufacturing', 'Retail Shop', 'Other'],
+    legalForm: ['SARL', 'SA', 'Individual', 'NGO'],
+    currency: ['GNF', 'XOF', 'USD', 'EUR'],
+    accType: ['Asset', 'Liability', 'Equity', 'Income', 'Expense'],
+    labels: {
+      dashboard: 'Dashboard',
+      company: 'Company Setup',
+      generalLedger: 'General Ledger',
+      journalEntries: 'Journal Entries',
+      accountsPayable: 'Accounts Payable',
+      accountsReceivable: 'Accounts Receivable',
+      bankReconciliation: 'Bank Reconciliation',
+      salesOrder: 'Sales Orders',
+      invoicing: 'Invoicing',
+      customers: 'Customers',
+      purchaseOrder: 'Purchase Orders',
+      vendors: 'Vendors',
+      receiving: 'Receiving',
+      inventory: 'Inventory Items',
+      stockMovement: 'Stock Movement',
+      bom: 'Bill of Materials',
+      fixedAssets: 'Fixed Assets',
+      depreciation: 'Depreciation',
+      reports: 'Financial Reports',
+      analytics: 'Analytics',
+      sidebarFinance: 'Finance',
+      sidebarSales: 'Sales',
+      sidebarPurchase: 'Purchase',
+      sidebarInventory: 'Inventory',
+      sidebarAssets: 'Assets',
+      sidebarReports: 'Reports',
+      totalRevenue: 'Total Revenue',
+      totalExpenses: 'Total Expenses',
+      inventoryValue: 'Inventory Value',
+      outstandingAR: 'Outstanding AR',
+      outstandingAP: 'Outstanding AP',
+      netProfit: 'Net Profit',
+      recentTransactions: 'Recent Transactions',
+      autoGenerated: 'Auto-generated journal entries from transactions:',
+      stockLevelAlert: 'Stock Level Alert',
+      lowStockWarning: 'Low Stock Warning',
+      overduPayment: 'Overdue Payment',
+      overduInvoice: 'Overdue Invoice',
+      bankReconciliationNeeded: 'Bank Reconciliation Needed',
+      notifications: 'Alerts & Notifications'
+    }
+  },
+  fr: {
+    companyType: ['Commerce', 'Services', 'Fabrication', 'Magasin', 'Autre'],
+    legalForm: ['SARL', 'SA', 'Individuel', 'ONG'],
+    currency: ['GNF', 'XOF', 'USD', 'EUR'],
+    accType: ['Actif', 'Passif', 'Capitaux', 'Revenus', 'Dépenses'],
+    labels: {
+      dashboard: 'Tableau de bord',
+      company: 'Configuration de l\'entreprise',
+      generalLedger: 'Grand livre',
+      journalEntries: 'Écritures de journal',
+      accountsPayable: 'Comptes fournisseurs',
+      accountsReceivable: 'Comptes clients',
+      bankReconciliation: 'Rapprochement bancaire',
+      salesOrder: 'Commandes de vente',
+      invoicing: 'Facturation',
+      customers: 'Clients',
+      purchaseOrder: 'Commandes d\'achat',
+      vendors: 'Fournisseurs',
+      receiving: 'Réception',
+      inventory: 'Articles en stock',
+      stockMovement: 'Mouvement de stock',
+      bom: 'Nomenclature',
+      fixedAssets: 'Immobilisations',
+      depreciation: 'Amortissement',
+      reports: 'Rapports financiers',
+      analytics: 'Analyses',
+      sidebarFinance: 'Finance',
+      sidebarSales: 'Ventes',
+      sidebarPurchase: 'Achat',
+      sidebarInventory: 'Inventaire',
+      sidebarAssets: 'Immobilisations',
+      sidebarReports: 'Rapports',
+      totalRevenue: 'Revenu total',
+      totalExpenses: 'Dépenses totales',
+      inventoryValue: 'Valeur de l\'inventaire',
+      outstandingAR: 'Créances clients',
+      outstandingAP: 'Dettes fournisseurs',
+      netProfit: 'Bénéfice net',
+      recentTransactions: 'Transactions récentes',
+      autoGenerated: 'Écritures de journal générées automatiquement à partir des transactions:',
+      stockLevelAlert: 'Alerte de niveau de stock',
+      lowStockWarning: 'Avertissement de faible stock',
+      overduPayment: 'Paiement en retard',
+      overduInvoice: 'Facture en retard',
+      bankReconciliationNeeded: 'Rapprochement bancaire nécessaire',
+      notifications: 'Alertes et notifications'
+    }
+  }
+};
+
+let currentLang = localStorage.getItem('lang') || 'en';
+let notifications = [];
+let currentCompanyId = localStorage.getItem('currentCompanyId') || '';
+
+// ==================== LANGUAGE FUNCTION ====================
+function setLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('lang', lang);
+  const t = translations[lang];
+
+  // Update lang buttons
+  document.getElementById('langEnBtn').classList.remove('active');
+  document.getElementById('langFrBtn').classList.remove('active');
+  if (lang === 'en') {
+    document.getElementById('langEnBtn').classList.add('active');
+  } else {
+    document.getElementById('langFrBtn').classList.add('active');
+  }
+
+  // Update sidebar
+  document.getElementById('sidebarFinance').innerText = t.labels.sidebarFinance;
+  document.getElementById('sidebarSales').innerText = t.labels.sidebarSales;
+  document.getElementById('sidebarPurchase').innerText = t.labels.sidebarPurchase;
+  document.getElementById('sidebarInventory').innerText = t.labels.sidebarInventory;
+  document.getElementById('sidebarAssets').innerText = t.labels.sidebarAssets;
+  document.getElementById('sidebarReports').innerText = t.labels.sidebarReports;
+
+  // Update nav items
+  document.getElementById('navDashboard').innerText = t.labels.dashboard;
+  document.getElementById('navCompany').innerText = t.labels.company;
+  document.getElementById('navGL').innerText = t.labels.generalLedger;
+  document.getElementById('navJournal').innerText = t.labels.journalEntries;
+  document.getElementById('navAP').innerText = t.labels.accountsPayable;
+  document.getElementById('navAR').innerText = t.labels.accountsReceivable;
+  document.getElementById('navBank').innerText = t.labels.bankReconciliation;
+  document.getElementById('navSalesOrder').innerText = t.labels.salesOrder;
+  document.getElementById('navInvoicing').innerText = t.labels.invoicing;
+  document.getElementById('navCustomers').innerText = t.labels.customers;
+  document.getElementById('navPurchaseOrder').innerText = t.labels.purchaseOrder;
+  document.getElementById('navVendors').innerText = t.labels.vendors;
+  document.getElementById('navReceiving').innerText = t.labels.receiving;
+  document.getElementById('navInventory').innerText = t.labels.inventory;
+  document.getElementById('navStockMovement').innerText = t.labels.stockMovement;
+  document.getElementById('navBOM').innerText = t.labels.bom;
+  document.getElementById('navFixedAssets').innerText = t.labels.fixedAssets;
+  document.getElementById('navDepreciation').innerText = t.labels.depreciation;
+  document.getElementById('navReports').innerText = t.labels.reports;
+  document.getElementById('navAnalytics').innerText = t.labels.analytics;
+
+  // Update form labels and dropdowns
+  fillDropdown('businessType', t.companyType);
+  fillDropdown('legalForm', t.legalForm);
+  fillDropdown('currency', t.currency);
+  fillDropdown('accType', t.accType);
+
+  // Update all labels
+  updateAllLabels(t.labels);
+}
+
+function updateAllLabels(labels) {
+  const labelIds = Object.keys(labels).filter(key => key.startsWith('lbl') || key.startsWith('btn') || key.startsWith('th'));
+  labelIds.forEach(id => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.innerText = labels[id];
+    }
+  });
+}
+
+function fillDropdown(id, options) {
+  const select = document.getElementById(id);
+  if (!select) return;
+  select.innerHTML = '';
+  options.forEach(opt => {
+    const o = document.createElement('option');
+    o.value = o.text = opt;
+    select.add(o);
+  });
+}
+
+// ==================== SECTION NAVIGATION ====================
+function navigateTo(sectionId) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(sectionId).classList.add('active');
+
+  document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+  const navItem = document.getElementById('nav' + sectionId.charAt(0).toUpperCase() + sectionId.slice(1));
+  if (navItem) navItem.classList.add('active');
+
+  const t = translations[currentLang];
+  const titles = {
+    dashboard: t.labels.dashboard,
+    company: t.labels.company,
+    generalLedger: t.labels.generalLedger,
+    journalEntries: t.labels.journalEntries,
+    accountsPayable: t.labels.accountsPayable,
+    accountsReceivable: t.labels.accountsReceivable,
+    bankReconciliation: t.labels.bankReconciliation,
+    salesOrder: t.labels.salesOrder,
+    invoicing: t.labels.invoicing,
+    customers: t.labels.customers,
+    purchaseOrder: t.labels.purchaseOrder,
+    vendors: t.labels.vendors,
+    receiving: t.labels.receiving,
+    inventory: t.labels.inventory,
+    stockMovement: t.labels.stockMovement,
+    bom: t.labels.bom,
+    fixedAssets: t.labels.fixedAssets,
+    depreciation: t.labels.depreciation,
+    reports: t.labels.reports,
+    analytics: t.labels.analytics
+  };
+
+  document.getElementById('contentTitle').innerText = titles[sectionId] || 'Section';
+  document.getElementById('contentSubtitle').innerText = 'Manage your ' + (titles[sectionId] ? titles[sectionId].toLowerCase() : '');
+}
+
+// ==================== TAB SWITCHING ====================
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ==================== NOTIFICATIONS ====================
+function addNotification(type, message) {
+  notifications.push({ type, message, date: new Date().toLocaleString() });
+  updateNotificationBadge();
+}
+
+function updateNotificationBadge() {
+  document.getElementById('notificationBadge').innerText = notifications.length;
+}
+
+function showNotifications() {
+  const modal = document.getElementById('notificationsModal');
+  const content = document.getElementById('notificationsContent');
+  content.innerHTML = '';
+  
+  if (notifications.length === 0) {
+    content.innerHTML = '<p>No notifications</p>';
+  } else {
+    notifications.forEach(notif => {
+      const div = document.createElement('div');
+      div.className = `alert ${notif.type}`;
+      div.style.display = 'block';
+      div.innerHTML = `<strong>${sanitize(notif.type.toUpperCase())}:</strong> ${sanitize(notif.message)}<br><small>${sanitize(notif.date)}</small>`;
+      content.appendChild(div);
+    });
+  }
+  
+  modal.classList.add('show');
+}
+
+function closeNotifications() {
+  document.getElementById('notificationsModal').classList.remove('show');
+}
+
+// ==================== COMPANY MANAGEMENT ====================
+function getStorageKey(key) {
+  return currentCompanyId ? `${currentCompanyId}_${key}` : key;
+}
+
+function getFromStorage(key, defaultValue = '[]') {
+  return JSON.parse(localStorage.getItem(getStorageKey(key)) || defaultValue);
+}
+
+function saveToStorage(key, data) {
+  localStorage.setItem(getStorageKey(key), JSON.stringify(data));
+}
+
+function loadCompanies() {
+  const companies = JSON.parse(localStorage.getItem('companies') || '[]');
+  const selector = document.getElementById('companySelector');
+  const tbody = document.getElementById('companiesTable');
+  
+  selector.innerHTML = '<option value="">Select Company</option>';
+  tbody.innerHTML = '';
+  
+  companies.forEach((c, i) => {
+    // Update selector
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.text = c.name;
+    if (c.id === currentCompanyId) opt.selected = true;
+    selector.appendChild(opt);
+    
+    // Update table
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td>${sanitize(c.name)}</td>
+      <td>${sanitize(c.type)}</td>
+      <td>${sanitize(c.currency)}</td>
+      <td>
+        <button class="btn-small btn-primary" onclick="selectCompany('${sanitize(c.id)}')">Work On</button>
+        <button class="btn-small btn-danger" onclick="deleteCompany('${sanitize(c.id)}')">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function selectCompany(id) {
+  if (!id) {
+    currentCompanyId = '';
+    localStorage.removeItem('currentCompanyId');
+  } else {
+    currentCompanyId = id;
+    localStorage.setItem('currentCompanyId', id);
+  }
+  
+  // Refresh UI with company data
+  init();
+  showAlert('dashboardAlert', id ? `Switched to company: ${id}` : 'No company selected');
+}
+
+async function saveCompany() {
+  const name = document.getElementById('companyName').value.trim();
+  if (!name) {
+    alert('Company name is required');
+    return;
+  }
+  
+  const companies = JSON.parse(localStorage.getItem('companies') || '[]');
+  let companyId = currentCompanyId;
+  
+  if (!companyId) {
+    companyId = 'comp_' + Date.now();
+    currentCompanyId = companyId;
+    localStorage.setItem('currentCompanyId', companyId);
+  }
+  
+  const companyData = {
+    id: companyId,
+    name: name,
+    type: document.getElementById('businessType').value,
+    legal: document.getElementById('legalForm').value,
+    country: document.getElementById('country').value,
+    currency: document.getElementById('currency').value,
+    fiscalStart: document.getElementById('fiscalStart').value,
+    address: document.getElementById('address').value
+  };
+
+  // Update companies list
+  const index = companies.findIndex(c => c.id === companyId);
+  if (index >= 0) {
+    companies[index] = companyData;
+  } else {
+    companies.push(companyData);
+  }
+  localStorage.setItem('companies', JSON.stringify(companies));
+  
+  // Save specific profile
+  saveToStorage('companyProfile', companyData);
+  
+  loadCompanies();
+  showAlert('companyAlert', 'Company saved successfully!');
+}
+
+function deleteCompany(id) {
+  if (!confirm('Are you sure you want to delete this company and all its data?')) return;
+  
+  let companies = JSON.parse(localStorage.getItem('companies') || '[]');
+  companies = companies.filter(c => c.id !== id);
+  localStorage.setItem('companies', JSON.stringify(companies));
+  
+  // Clean up company data
+  const keys = ['companyProfile', 'accounts', 'payables', 'receivables', 'bankReconciliations', 'salesOrders', 'invoices', 'customers', 'purchaseOrders', 'vendors', 'receivings', 'inventoryItems', 'stockMovements', 'boms', 'fixedAssets', 'depreciations', 'autoJournals', 'reports'];
+  keys.forEach(k => localStorage.removeItem(`${id}_${k}`));
+  
+  if (currentCompanyId === id) {
+    currentCompanyId = '';
+    localStorage.removeItem('currentCompanyId');
+  }
+  
+  loadCompanies();
+  init();
+}
+
+function deleteCurrentCompany() {
+  if (!currentCompanyId) {
+    alert('No company selected');
+    return;
+  }
+  deleteCompany(currentCompanyId);
+}
+
+// ==================== AUTOMATED JOURNAL ENTRIES ====================
+function createJournalEntry(debitAccount, debitAmount, creditAccount, creditAmount, description, source) {
+  const journals = getFromStorage('autoJournals');
+  journals.push({
+    date: new Date().toISOString().split('T')[0],
+    reference: 'AUTO-' + Date.now(),
+    description: description,
+    debitAccount: debitAccount,
+    debitAmount: debitAmount,
+    creditAccount: creditAccount,
+    creditAmount: creditAmount,
+    source: source,
+    posted: true
+  });
+  saveToStorage('autoJournals', journals);
+  
+  // Update account balances
+  updateAccountBalance(debitAccount, debitAmount);
+  updateAccountBalance(creditAccount, -creditAmount);
+  
+  loadAutoJournals();
+}
+
+function updateAccountBalance(accountName, amount) {
+  const accounts = getFromStorage('accounts');
+  const account = accounts.find(a => a.name === accountName);
+  if (account) {
+    account.balance += amount;
+    saveToStorage('accounts', accounts);
+  }
+}
+
+function addJournalEntry() {
+  const debitAmount = parseFloat(document.getElementById('journalDebitAmount').value);
+  const creditAmount = parseFloat(document.getElementById('journalCreditAmount').value);
+  
+  if (debitAmount !== creditAmount) {
+    alert('Debit and Credit amounts must be equal!');
+    return;
+  }
+  
+  createJournalEntry(
+    document.getElementById('journalDebitAccount').value,
+    debitAmount,
+    document.getElementById('journalCreditAccount').value,
+    creditAmount,
+    document.getElementById('journalDescription').value,
+    'Manual Entry'
+  );
+  
+  showAlert('journalAlert', 'Journal entry posted successfully');
+  document.getElementById('journalDebitAmount').value = '';
+  document.getElementById('journalCreditAmount').value = '';
+  document.getElementById('journalDescription').value = '';
+}
+
+function loadAutoJournals() {
+  const journals = getFromStorage('autoJournals');
+  const tbody = document.getElementById('autoJournalTable');
+  tbody.innerHTML = '';
+  journals.forEach((j, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(j.date)}</td><td>${sanitize(j.reference)}</td><td>${sanitize(j.description)}</td><td>$${j.debitAmount.toFixed(2)}</td><td>$${j.creditAmount.toFixed(2)}</td><td>${sanitize(j.source)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ==================== INVENTORY AUTOMATIONS ====================
+function checkStockLevels() {
+  const items = getFromStorage('inventoryItems');
+  items.forEach(item => {
+    if (item.qty <= item.reorderPoint) {
+      addNotification('warning', `Low stock alert: ${item.name} (${item.qty} units)`);
+    }
+  });
+}
+
+// ==================== WORKFLOW AUTOMATIONS ====================
+function convertSalesOrderToInvoice(soIndex) {
+  const orders = getFromStorage('salesOrders');
+  const so = orders[soIndex];
+  
+  const invoices = getFromStorage('invoices');
+  const invoiceNo = 'INV' + String(invoices.length + 1).padStart(5, '0');
+  
+  invoices.push({
+    no: invoiceNo,
+    customer: so.customer,
+    amount: so.total,
+    tax: 0,
+    total: so.total,
+    date: new Date().toISOString().split('T')[0],
+    dueDate: so.deliveryDate,
+    status: 'Draft'
+  });
+  
+  saveToStorage('invoices', invoices);
+  
+  // Auto-create journal entry
+  createJournalEntry('Accounts Receivable', so.total, 'Sales Revenue', so.total, `Invoice ${invoiceNo} from SO`, 'Sales Order Conversion');
+  
+  // Update SO status
+  so.status = 'Invoiced';
+  orders[soIndex] = so;
+  saveToStorage('salesOrders', orders);
+  
+  addNotification('success', `Sales Order converted to Invoice ${invoiceNo}`);
+  loadSalesOrders();
+  loadInvoices();
+}
+
+function convertPurchaseOrderToReceiving(poIndex) {
+  const orders = getFromStorage('purchaseOrders');
+  const po = orders[poIndex];
+  
+  // Auto-create receiving record
+  const receivings = getFromStorage('receivings');
+  receivings.push({
+    po: po.vendor + ' - ' + po.product,
+    qty: po.qty,
+    date: new Date().toISOString().split('T')[0],
+    notes: 'Auto-created from PO',
+    status: 'Pending'
+  });
+  
+  saveToStorage('receivings', receivings);
+  
+  // Update PO status
+  po.status = 'Received';
+  orders[poIndex] = po;
+  saveToStorage('purchaseOrders', orders);
+  
+  addNotification('info', `Purchase Order converted to Receiving`);
+  loadPurchaseOrders();
+  loadReceivings();
+}
+
+// ==================== FINANCIAL AUTOMATIONS ====================
+function autoCalculateDepreciation() {
+  const assets = getFromStorage('fixedAssets');
+  const depreciations = getFromStorage('depreciations');
+  
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  
+  assets.forEach(asset => {
+    if (asset.usefulLife > 0) {
+      const monthlyDepreciation = (asset.cost - asset.salvageValue) / (asset.usefulLife * 12);
+      
+      // Check if depreciation already recorded for this month
+      const existing = depreciations.find(d => d.asset === asset.name && d.period === currentMonth);
+      
+      if (!existing) {
+        depreciations.push({
+          asset: asset.name,
+          period: currentMonth,
+          amount: monthlyDepreciation,
+          accumulatedDepreciation: (asset.accumulatedDepreciation || 0) + monthlyDepreciation,
+          cost: asset.cost
+        });
+        
+        asset.accumulatedDepreciation = (asset.accumulatedDepreciation || 0) + monthlyDepreciation;
+        
+        // Create journal entry
+        createJournalEntry('Depreciation Expense', monthlyDepreciation, 'Accumulated Depreciation', monthlyDepreciation, `Monthly depreciation for ${asset.name}`, 'Auto-Depreciation');
+      }
+    }
+  });
+  
+  saveToStorage('fixedAssets', assets);
+  saveToStorage('depreciations', depreciations);
+  
+  loadFixedAssets();
+  loadDepreciations();
+  addNotification('success', 'Monthly depreciation calculated and posted');
+}
+
+function autoReconcile() {
+  const bankBalance = parseFloat(document.getElementById('bankBalance').value);
+  const bookBalance = parseFloat(document.getElementById('bookBalance').value);
+  
+  if (isNaN(bankBalance) || isNaN(bookBalance)) {
+    alert('Please enter both bank and book balances');
+    return;
+  }
+  
+  const diff = bankBalance - bookBalance;
+  if (Math.abs(diff) < 0.01) {
+    showAlert('bankAlert', 'Balances match! Reconciliation successful.');
+    addNotification('success', 'Bank reconciliation completed successfully');
+  } else {
+    showAlert('bankAlert', `Difference of $${diff.toFixed(2)} found. Please review transactions.`);
+    addNotification('warning', `Bank reconciliation difference: $${diff.toFixed(2)}`);
+  }
+}
+
+// ==================== DATA FUNCTIONS ====================
+function addAccount() {
+  if (!document.getElementById('accNumber').value.trim() || !document.getElementById('accName').value.trim()) {
+    alert('Account Number and Name are required');
+    return;
+  }
+  const accounts = getFromStorage('accounts');
+  accounts.push({
+    number: document.getElementById('accNumber').value,
+    name: document.getElementById('accName').value,
+    type: document.getElementById('accType').value,
+    subtype: document.getElementById('accSubtype').value,
+    balance: parseFloat(document.getElementById('accBalance').value) || 0
+  });
+  saveToStorage('accounts', accounts);
+  showAlert('glAlert', 'Account added successfully');
+  document.getElementById('accNumber').value = '';
+  document.getElementById('accName').value = '';
+  document.getElementById('accBalance').value = '';
+  loadAccounts();
+  populateDropdowns();
+}
+
+function loadAccounts() {
+  const accounts = getFromStorage('accounts');
+  const tbody = document.getElementById('accountsTable');
+  tbody.innerHTML = '';
+  accounts.forEach((acc, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(acc.number)}</td><td>${sanitize(acc.name)}</td><td>${sanitize(acc.type)}</td><td>$${acc.balance.toFixed(2)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addPayable() {
+  const amount = parseFloat(document.getElementById('apAmount').value);
+  if (!amount) {
+    alert('Amount is required');
+    return;
+  }
+  const payables = getFromStorage('payables');
+  payables.push({
+    vendor: document.getElementById('apVendor').value,
+    amount: amount,
+    dueDate: document.getElementById('apDueDate').value,
+    description: document.getElementById('apDescription').value,
+    status: 'Pending'
+  });
+  saveToStorage('payables', payables);
+  showAlert('apAlert', 'Payable added successfully');
+  document.getElementById('apAmount').value = '';
+  document.getElementById('apDescription').value = '';
+  loadPayables();
+  updateDashboard();
+}
+
+function loadPayables() {
+  const payables = getFromStorage('payables');
+  const tbody = document.getElementById('payablesTable');
+  tbody.innerHTML = '';
+  payables.forEach((p, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(p.vendor)}</td><td>$${p.amount.toFixed(2)}</td><td>${sanitize(p.dueDate)}</td><td>${sanitize(p.status)}</td><td><button class="btn-small btn-success" onclick="markPayablePaid(${sanitize(i)})">Mark Paid</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function markPayablePaid(index) {
+  const payables = getFromStorage('payables');
+  payables[index].status = 'Paid';
+  saveToStorage('payables', payables);
+  
+  // Auto-create payment journal entry
+  createJournalEntry('Accounts Payable', payables[index].amount, 'Cash', payables[index].amount, `Payment to ${payables[index].vendor}`, 'Payable Payment');
+  
+  loadPayables();
+  updateDashboard();
+  addNotification('success', `Payment to ${payables[index].vendor} recorded`);
+}
+
+function addReceivable() {
+  const amount = parseFloat(document.getElementById('arAmount').value);
+  if (!amount) {
+    alert('Amount is required');
+    return;
+  }
+  const receivables = getFromStorage('receivables');
+  receivables.push({
+    customer: document.getElementById('arCustomer').value,
+    amount: amount,
+    dueDate: document.getElementById('arDueDate').value,
+    description: document.getElementById('arDescription').value,
+    status: 'Pending'
+  });
+  saveToStorage('receivables', receivables);
+  showAlert('arAlert', 'Receivable added successfully');
+  document.getElementById('arAmount').value = '';
+  document.getElementById('arDescription').value = '';
+  loadReceivables();
+  updateDashboard();
+}
+
+function loadReceivables() {
+  const receivables = getFromStorage('receivables');
+  const tbody = document.getElementById('receivablesTable');
+  tbody.innerHTML = '';
+  receivables.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(r.customer)}</td><td>$${r.amount.toFixed(2)}</td><td>${sanitize(r.dueDate)}</td><td>${sanitize(r.status)}</td><td><button class="btn-small btn-success" onclick="markReceivablePaid(${sanitize(i)})">Mark Paid</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function markReceivablePaid(index) {
+  const receivables = getFromStorage('receivables');
+  receivables[index].status = 'Paid';
+  saveToStorage('receivables', receivables);
+  
+  // Auto-create payment journal entry
+  createJournalEntry('Cash', receivables[index].amount, 'Accounts Receivable', receivables[index].amount, `Payment from ${receivables[index].customer}`, 'Receivable Payment');
+  
+  loadReceivables();
+  updateDashboard();
+  addNotification('success', `Payment from ${receivables[index].customer} recorded`);
+}
+
+function addBankReconciliation() {
+  const reconciliations = getFromStorage('bankReconciliations');
+  const bankBal = parseFloat(document.getElementById('bankBalance').value);
+  const bookBal = parseFloat(document.getElementById('bookBalance').value);
+  
+  reconciliations.push({
+    account: document.getElementById('bankAccount').value,
+    bankBalance: bankBal,
+    bookBalance: bookBal,
+    date: document.getElementById('reconciliationDate').value,
+    notes: document.getElementById('reconciliationNotes').value,
+    difference: bankBal - bookBal
+  });
+  saveToStorage('bankReconciliations', reconciliations);
+  showAlert('bankAlert', 'Reconciliation saved successfully');
+  loadBankReconciliations();
+}
+
+function loadBankReconciliations() {
+  const reconciliations = getFromStorage('bankReconciliations');
+  const tbody = document.getElementById('bankReconciliationTable');
+  tbody.innerHTML = '';
+  reconciliations.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(r.account)}</td><td>$${r.bankBalance.toFixed(2)}</td><td>$${r.bookBalance.toFixed(2)}</td><td>${sanitize(r.date)}</td><td>$${r.difference.toFixed(2)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addSalesOrder() {
+  const qty = parseFloat(document.getElementById('soQuantity').value);
+  const price = parseFloat(document.getElementById('soUnitPrice').value);
+  if (!qty || !price) {
+    alert('Quantity and Unit Price are required');
+    return;
+  }
+  const orders = getFromStorage('salesOrders');
+  orders.push({
+    customer: document.getElementById('soCustomer').value,
+    product: document.getElementById('soProduct').value,
+    qty: qty,
+    price: price,
+    total: qty * price,
+    orderDate: document.getElementById('soOrderDate').value,
+    deliveryDate: document.getElementById('soDeliveryDate').value,
+    status: 'Pending'
+  });
+  saveToStorage('salesOrders', orders);
+  showAlert('soAlert', 'Sales order created successfully');
+  document.getElementById('soQuantity').value = '';
+  document.getElementById('soUnitPrice').value = '';
+  loadSalesOrders();
+  addNotification('info', 'New sales order created');
+}
+
+function loadSalesOrders() {
+  const orders = getFromStorage('salesOrders');
+  const tbody = document.getElementById('salesOrderTable');
+  tbody.innerHTML = '';
+  orders.forEach((o, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(o.customer)}</td><td>${sanitize(o.product)}</td><td>${sanitize(o.qty)}</td><td>$${o.total.toFixed(2)}</td><td>${sanitize(o.status)}</td><td><button class="btn-small btn-primary" onclick="convertSalesOrderToInvoice(${sanitize(i)})">To Invoice</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addInvoice() {
+  const amount = parseFloat(document.getElementById('invoiceAmount2').value);
+  if (!amount) {
+    alert('Amount is required');
+    return;
+  }
+  const invoices = getFromStorage('invoices');
+  const tax = parseFloat(document.getElementById('invoiceTax').value) || 0;
+  const total = amount + (amount * tax / 100);
+  
+  invoices.push({
+    no: document.getElementById('invoiceNo').value || 'INV' + Date.now(),
+    customer: document.getElementById('invoiceCustomer').value,
+    amount: amount,
+    tax: tax,
+    total: total,
+    date: document.getElementById('invoiceDate').value,
+    dueDate: document.getElementById('invoiceDueDate2').value,
+    status: 'Pending'
+  });
+  saveToStorage('invoices', invoices);
+  showAlert('invoiceAlert', 'Invoice created successfully');
+  document.getElementById('invoiceAmount2').value = '';
+  loadInvoices();
+  updateDashboard();
+}
+
+function loadInvoices() {
+  const invoices = getFromStorage('invoices');
+  const tbody = document.getElementById('invoiceTable');
+  tbody.innerHTML = '';
+  invoices.forEach((inv, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(inv.no)}</td><td>${sanitize(inv.customer)}</td><td>$${inv.total.toFixed(2)}</td><td>${sanitize(inv.date)}</td><td>${sanitize(inv.status)}</td><td><button class="btn-small btn-success" onclick="markInvoicePaid(${sanitize(i)})">Mark Paid</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function markInvoicePaid(index) {
+  const invoices = getFromStorage('invoices');
+  invoices[index].status = 'Paid';
+  saveToStorage('invoices', invoices);
+  
+  // Auto-create payment journal entry
+  createJournalEntry('Cash', invoices[index].total, 'Accounts Receivable', invoices[index].total, `Payment for Invoice ${invoices[index].no}`, 'Invoice Payment');
+  
+  loadInvoices();
+  updateDashboard();
+  addNotification('success', `Invoice ${invoices[index].no} marked as paid`);
+}
+
+function addCustomer() {
+  const custEmail = document.getElementById('custEmail').value;
+    if (custEmail && !validateInput(custEmail, 'email')) { alert('Invalid email format'); return; }
+    if (!document.getElementById('custName').value.trim()) {
+    alert('Customer Name is required');
+    return;
+  }
+  const customers = getFromStorage('customers');
+  customers.push({
+    name: document.getElementById('custName').value,
+    code: document.getElementById('custCode').value,
+    email: document.getElementById('custEmail').value,
+    phone: document.getElementById('custPhone').value,
+    type: document.getElementById('custType').value,
+    creditLimit: parseFloat(document.getElementById('custCreditLimit').value) || 0,
+    address: document.getElementById('custAddress').value
+  });
+  saveToStorage('customers', customers);
+  showAlert('customerAlert', 'Customer added successfully');
+  document.getElementById('custName').value = '';
+  document.getElementById('custCode').value = '';
+  document.getElementById('custEmail').value = '';
+  document.getElementById('custPhone').value = '';
+  document.getElementById('custAddress').value = '';
+  loadCustomers();
+  populateDropdowns();
+}
+
+function loadCustomers() {
+  const customers = getFromStorage('customers');
+  const tbody = document.getElementById('customersTable');
+  tbody.innerHTML = '';
+  customers.forEach((c, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(c.name)}</td><td>${sanitize(c.code)}</td><td>${sanitize(c.type)}</td><td>$${c.creditLimit.toFixed(2)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addPurchaseOrder() {
+  const qty = parseFloat(document.getElementById('poQuantity').value);
+  const price = parseFloat(document.getElementById('poUnitPrice').value);
+  if (!qty || !price) {
+    alert('Quantity and Unit Price are required');
+    return;
+  }
+  const orders = getFromStorage('purchaseOrders');
+  orders.push({
+    vendor: document.getElementById('poVendor').value,
+    product: document.getElementById('poProduct').value,
+    qty: qty,
+    price: price,
+    total: qty * price,
+    orderDate: document.getElementById('poOrderDate').value,
+    deliveryDate: document.getElementById('poDeliveryDate').value,
+    status: 'Pending'
+  });
+  saveToStorage('purchaseOrders', orders);
+  showAlert('poAlert', 'Purchase order created successfully');
+  document.getElementById('poQuantity').value = '';
+  document.getElementById('poUnitPrice').value = '';
+  loadPurchaseOrders();
+  addNotification('info', 'New purchase order created');
+}
+
+function loadPurchaseOrders() {
+  const orders = getFromStorage('purchaseOrders');
+  const tbody = document.getElementById('purchaseOrderTable');
+  tbody.innerHTML = '';
+  orders.forEach((o, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(o.vendor)}</td><td>${sanitize(o.product)}</td><td>${sanitize(o.qty)}</td><td>$${o.total.toFixed(2)}</td><td>${sanitize(o.status)}</td><td><button class="btn-small btn-primary" onclick="convertPurchaseOrderToReceiving(${sanitize(i)})">To Receiving</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addVendor() {
+  const vendEmail = document.getElementById('vendEmail').value;
+    if (vendEmail && !validateInput(vendEmail, 'email')) { alert('Invalid email format'); return; }
+    if (!document.getElementById('vendName').value.trim()) {
+    alert('Vendor Name is required');
+    return;
+  }
+  const vendors = getFromStorage('vendors');
+  vendors.push({
+    name: document.getElementById('vendName').value,
+    code: document.getElementById('vendCode').value,
+    email: document.getElementById('vendEmail').value,
+    phone: document.getElementById('vendPhone').value,
+    category: document.getElementById('vendCategory').value,
+    paymentTerms: document.getElementById('vendPaymentTerms').value,
+    address: document.getElementById('vendAddress').value
+  });
+  saveToStorage('vendors', vendors);
+  showAlert('vendorAlert', 'Vendor added successfully');
+  document.getElementById('vendName').value = '';
+  document.getElementById('vendCode').value = '';
+  document.getElementById('vendEmail').value = '';
+  document.getElementById('vendPhone').value = '';
+  document.getElementById('vendAddress').value = '';
+  loadVendors();
+  populateDropdowns();
+}
+
+function loadVendors() {
+  const vendors = getFromStorage('vendors');
+  const tbody = document.getElementById('vendorsTable');
+  tbody.innerHTML = '';
+  vendors.forEach((v, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(v.name)}</td><td>${sanitize(v.code)}</td><td>${sanitize(v.category)}</td><td>${sanitize(v.paymentTerms)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addReceiving() {
+  const qty = parseFloat(document.getElementById('receivingQty').value);
+  if (!qty) {
+    alert('Quantity Received is required');
+    return;
+  }
+  const receivings = getFromStorage('receivings');
+  receivings.push({
+    po: document.getElementById('receivingPO').value,
+    qty: qty,
+    date: document.getElementById('receivingDate').value,
+    notes: document.getElementById('receivingNotes').value,
+    status: 'Received'
+  });
+  saveToStorage('receivings', receivings);
+  
+  // Auto-update inventory
+  const items = getFromStorage('inventoryItems');
+  items.forEach(item => {
+    if (item.name === document.getElementById('receivingPO').value.split(' - ')[1]) {
+      item.qty += qty;
+    }
+  });
+  saveToStorage('inventoryItems', items);
+  
+  showAlert('receivingAlert', 'Receiving recorded successfully');
+  document.getElementById('receivingQty').value = '';
+  document.getElementById('receivingDate').value = '';
+  document.getElementById('receivingNotes').value = '';
+  loadReceivings();
+  loadInventoryItems();
+  addNotification('success', 'Receiving recorded and inventory updated');
+}
+
+function loadReceivings() {
+  const receivings = getFromStorage('receivings');
+  const tbody = document.getElementById('receivingTable');
+  tbody.innerHTML = '';
+  receivings.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(r.po)}</td><td>${sanitize(r.qty)}</td><td>${sanitize(r.date)}</td><td>${sanitize(r.status)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addInventoryItem() {
+  if (!document.getElementById('itemCode').value.trim() || !document.getElementById('itemName').value.trim()) {
+    alert('Item Code and Name are required');
+    return;
+  }
+  const items = getFromStorage('inventoryItems');
+  items.push({
+    code: document.getElementById('itemCode').value,
+    name: document.getElementById('itemName').value,
+    category: document.getElementById('itemCategory').value,
+    qty: parseInt(document.getElementById('itemQuantity').value) || 0,
+    unitPrice: parseFloat(document.getElementById('itemUnitPrice').value) || 0,
+    reorderPoint: parseInt(document.getElementById('itemReorderPoint').value) || 0,
+    location: document.getElementById('itemLocation').value,
+    serialNumber: document.getElementById('itemSerialNumber').value
+  });
+  saveToStorage('inventoryItems', items);
+  showAlert('inventoryAlert', 'Inventory item added successfully');
+  document.getElementById('itemCode').value = '';
+  document.getElementById('itemName').value = '';
+  document.getElementById('itemQuantity').value = '';
+  document.getElementById('itemUnitPrice').value = '';
+  document.getElementById('itemReorderPoint').value = '';
+  document.getElementById('itemLocation').value = '';
+  document.getElementById('itemSerialNumber').value = '';
+  loadInventoryItems();
+  populateDropdowns();
+  updateDashboard();
+}
+
+function loadInventoryItems() {
+  const items = getFromStorage('inventoryItems');
+  const tbody = document.getElementById('inventoryTable');
+  tbody.innerHTML = '';
+  items.forEach((item, i) => {
+    const status = item.qty <= item.reorderPoint ? 'LOW STOCK' : 'OK';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(item.code)}</td><td>${sanitize(item.name)}</td><td>${sanitize(item.qty)}</td><td>$${item.unitPrice.toFixed(2)}</td><td>${sanitize(item.location)}</td><td><span style="color: ${sanitize(status === 'LOW STOCK' ? 'red' : 'green')}">${sanitize(status)}</span></td><td><button class="btn-small btn-secondary" onclick="editInventoryItem(${sanitize(i)})">Edit</button> <button class="btn-small btn-danger" onclick="deleteInventoryItem(${sanitize(i)})">Delete</button></td>`;
+    tbody.appendChild(tr);
+  });
+  checkStockLevels();
+}
+
+function addStockMovement() {
+  const qty = parseFloat(document.getElementById('movementQuantity').value);
+  if (!qty) {
+    alert('Quantity is required');
+    return;
+  }
+  const movements = getFromStorage('stockMovements');
+  movements.push({
+    item: document.getElementById('movementItem').value,
+    type: document.getElementById('movementType').value,
+    qty: qty,
+    date: document.getElementById('movementDate').value,
+    reason: document.getElementById('movementReason').value
+  });
+  saveToStorage('stockMovements', movements);
+  showAlert('stockMovementAlert', 'Stock movement recorded successfully');
+  document.getElementById('movementQuantity').value = '';
+  document.getElementById('movementDate').value = '';
+  document.getElementById('movementReason').value = '';
+  loadStockMovements();
+}
+
+function loadStockMovements() {
+  const movements = getFromStorage('stockMovements');
+  const tbody = document.getElementById('stockMovementTable');
+  tbody.innerHTML = '';
+  movements.forEach((m, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(m.item)}</td><td>${sanitize(m.type)}</td><td>${sanitize(m.qty)}</td><td>${sanitize(m.date)}</td><td>${sanitize(m.reason)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addBOM() {
+  const qty = parseFloat(document.getElementById('bomComponentQty').value);
+  if (!qty) {
+    alert('Quantity is required');
+    return;
+  }
+  const boms = getFromStorage('boms');
+  boms.push({
+    code: document.getElementById('bomCode').value,
+    name: document.getElementById('bomName').value,
+    product: document.getElementById('bomFinishedProduct').value,
+    component: document.getElementById('bomComponent').value,
+    qty: qty,
+    uom: document.getElementById('bomUnitOfMeasure').value
+  });
+  saveToStorage('boms', boms);
+  showAlert('bomAlert', 'BOM added successfully');
+  document.getElementById('bomCode').value = '';
+  document.getElementById('bomName').value = '';
+  loadBOMs();
+}
+
+function loadBOMs() {
+  const boms = getFromStorage('boms');
+  const tbody = document.getElementById('bomTable');
+  tbody.innerHTML = '';
+  boms.forEach((b, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(b.code)}</td><td>${sanitize(b.name)}</td><td>${sanitize(b.product)}</td><td>${sanitize(b.component)}</td><td>${sanitize(b.qty)} ${sanitize(b.uom)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function addFixedAsset() {
+  const assets = getFromStorage('fixedAssets');
+  assets.push({
+    code: document.getElementById('assetCode').value,
+    name: document.getElementById('assetName').value,
+    category: document.getElementById('assetCategory').value,
+    purchaseDate: document.getElementById('assetPurchaseDate').value,
+    cost: parseFloat(document.getElementById('assetCost').value) || 0,
+    usefulLife: parseInt(document.getElementById('assetUsefulLife').value) || 0,
+    salvageValue: parseFloat(document.getElementById('assetSalvageValue').value) || 0,
+    depreciationMethod: document.getElementById('assetDepreciationMethod').value,
+    accumulatedDepreciation: 0
+  });
+  saveToStorage('fixedAssets', assets);
+  showAlert('faAlert', 'Fixed asset added successfully');
+  document.getElementById('assetCode').value = '';
+  document.getElementById('assetName').value = '';
+  document.getElementById('assetPurchaseDate').value = '';
+  document.getElementById('assetCost').value = '';
+  document.getElementById('assetUsefulLife').value = '';
+  document.getElementById('assetSalvageValue').value = '';
+  loadFixedAssets();
+  populateDropdowns();
+}
+
+function loadFixedAssets() {
+  const assets = getFromStorage('fixedAssets');
+  const tbody = document.getElementById('fixedAssetsTable');
+  tbody.innerHTML = '';
+  assets.forEach((a, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(a.code)}</td><td>${sanitize(a.name)}</td><td>${sanitize(a.category)}</td><td>$${a.cost.toFixed(2)}</td><td>${sanitize(a.usefulLife)} years</td><td><button class="btn-small btn-danger" onclick="deleteAsset(${sanitize(i)})">Delete</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function deleteAsset(index) {
+  if (confirm('Are you sure you want to delete this asset?')) {
+    const assets = getFromStorage('fixedAssets');
+    assets.splice(index, 1);
+    saveToStorage('fixedAssets', assets);
+    loadFixedAssets();
+  }
+}
+
+function loadDepreciations() {
+  const depreciations = getFromStorage('depreciations');
+  const tbody = document.getElementById('depreciationTable');
+  tbody.innerHTML = '';
+  depreciations.forEach((d, i) => {
+    const bookValue = (d.cost || 0) - d.accumulatedDepreciation;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i + 1}</td><td>${sanitize(d.asset)}</td><td>${sanitize(d.period)}</td><td>$${d.amount.toFixed(2)}</td><td>$${d.accumulatedDepreciation.toFixed(2)}</td><td>$${bookValue.toFixed(2)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function generateReport() {
+  const reportType = document.getElementById('reportType').value;
+  const period = document.getElementById('reportPeriod').value;
+  const reports = getFromStorage('reports');
+  reports.push({
+    type: reportType,
+    period: period,
+    generatedDate: new Date().toLocaleDateString()
+  });
+  saveToStorage('reports', reports);
+  alert('Report generated successfully');
+  loadReports();
+}
+
+function loadReports() {
+  const reports = getFromStorage('reports');
+  const tbody = document.getElementById('reportsTable');
+  tbody.innerHTML = '';
+  reports.forEach((r, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${sanitize(r.type)}</td><td>${sanitize(r.period)}</td><td>${sanitize(r.generatedDate)}</td><td><button class="btn-small btn-primary" onclick="viewReport(${sanitize(i)})">View</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function viewReport(index) {
+  const reports = getFromStorage('reports');
+  const report = reports[index];
+  const modal = document.getElementById('notificationsModal');
+  const content = document.getElementById('notificationsContent');
+  
+  let html = `<h3>${report.type} - ${report.period}</h3><div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 4px;">`;
+  
+  if (report.type === 'Income Statement') {
+    const invoices = getFromStorage('invoices');
+    const payables = getFromStorage('payables');
+    const revenue = invoices.reduce((sum, i) => sum + i.total, 0);
+    const expenses = payables.reduce((sum, p) => sum + p.amount, 0);
+    html += `
+      <table style="width: 100%">
+        <tr><td><strong>Total Revenue:</strong></td><td style="text-align: right">$${revenue.toFixed(2)}</td></tr>
+        <tr><td><strong>Total Expenses:</strong></td><td style="text-align: right">$${expenses.toFixed(2)}</td></tr>
+        <tr style="border-top: 2px solid #333"><td><strong>Net Profit:</strong></td><td style="text-align: right"><strong>$${(revenue - expenses).toFixed(2)}</strong></td></tr>
+      </table>`;
+  } else if (report.type === 'Inventory Valuation') {
+    const items = getFromStorage('inventoryItems');
+    const totalVal = items.reduce((sum, i) => sum + (i.qty * i.unitPrice), 0);
+    html += `
+      <table style="width: 100%">
+        <thead><tr><th>Item</th><th>Qty</th><th>Value</th></tr></thead>
+        <tbody>
+          ${items.map(i => `<tr><td>${i.name}</td><td>${i.qty}</td><td style="text-align: right">$${(i.qty * i.unitPrice).toFixed(2)}</td></tr>`).join('')}
+        </tbody>
+        <tr style="border-top: 2px solid #333"><td><strong>Total Value:</strong></td><td></td><td style="text-align: right"><strong>$${totalVal.toFixed(2)}</strong></td></tr>
+      </table>`;
+  } else {
+    html += `<p style="text-align: center; color: #7f8c8d;">Detailed data for ${report.type} is coming soon in the next update.</p>`;
+  }
+  
+  html += `</div><div class="btn-group"><button class="btn-secondary" onclick="closeNotifications()">Close</button></div>`;
+  content.innerHTML = html;
+  modal.classList.add('show');
+}
+
+function deleteInventoryItem(index) {
+  if (confirm('Are you sure you want to delete this item?')) {
+    const items = getFromStorage('inventoryItems');
+    items.splice(index, 1);
+    saveToStorage('inventoryItems', items);
+    loadInventoryItems();
+    updateDashboard();
+  }
+}
+
+function editInventoryItem(index) {
+  const items = getFromStorage('inventoryItems');
+  const item = items[index];
+  document.getElementById('itemCode').value = item.code;
+  document.getElementById('itemName').value = item.name;
+  document.getElementById('itemQuantity').value = item.qty;
+  document.getElementById('itemUnitPrice').value = item.unitPrice;
+  document.getElementById('itemReorderPoint').value = item.reorderPoint;
+  
+  // Change button to update
+  const btn = document.getElementById('btnAddInventoryItem');
+  const originalText = btn.innerText;
+  btn.innerText = 'Update Item';
+  btn.onclick = function() {
+    items[index] = {
+      ...item,
+      code: document.getElementById('itemCode').value,
+      name: document.getElementById('itemName').value,
+      qty: parseInt(document.getElementById('itemQuantity').value),
+      unitPrice: parseFloat(document.getElementById('itemUnitPrice').value),
+      reorderPoint: parseInt(document.getElementById('itemReorderPoint').value)
+    };
+    saveToStorage('inventoryItems', items);
+    btn.innerText = originalText;
+    btn.onclick = addInventoryItem;
+    loadInventoryItems();
+    updateDashboard();
+    showAlert('inventoryAlert', 'Item updated successfully');
+  };
+}
+
+function populateDropdowns() {
+  const customers = getFromStorage('customers');
+  const vendors = getFromStorage('vendors');
+  const items = getFromStorage('inventoryItems');
+  const assets = getFromStorage('fixedAssets');
+  const pos = getFromStorage('purchaseOrders');
+  const accounts = getFromStorage('accounts');
+
+  ['soCustomer', 'invoiceCustomer', 'arCustomer'].forEach(id => {
+    const select = document.getElementById(id);
+    if (!select) return;
+    select.innerHTML = '';
+    customers.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = opt.text = c.name;
+      select.appendChild(opt);
+    });
+  });
+
+  ['soProduct', 'poProduct', 'movementItem', 'bomFinishedProduct', 'bomComponent'].forEach(id => {
+    const select = document.getElementById(id);
+    if (!select) return;
+    select.innerHTML = '';
+    items.forEach(i => {
+      const opt = document.createElement('option');
+      opt.value = opt.text = i.name;
+      select.appendChild(opt);
+    });
+  });
+
+  ['poVendor', 'apVendor'].forEach(id => {
+    const select = document.getElementById(id);
+    if (!select) return;
+    select.innerHTML = '';
+    vendors.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = opt.text = v.name;
+      select.appendChild(opt);
+    });
+  });
+
+  ['depreciationAsset'].forEach(id => {
+    const select = document.getElementById(id);
+    if (!select) return;
+    select.innerHTML = '';
+    assets.forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = opt.text = a.name;
+      select.appendChild(opt);
+    });
+  });
+
+  ['receivingPO'].forEach(id => {
+    const select = document.getElementById(id);
+    if (!select) return;
+    select.innerHTML = '';
+    pos.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = opt.text = p.vendor + ' - ' + p.product;
+      select.appendChild(opt);
+    });
+  });
+
+  ['journalDebitAccount', 'journalCreditAccount', 'bankAccount'].forEach(id => {
+    const select = document.getElementById(id);
+    if (!select) return;
+    select.innerHTML = '';
+    accounts.forEach(a => {
+      const opt = document.createElement('option');
+      opt.value = opt.text = a.name;
+      select.appendChild(opt);
+    });
+  });
+}
+
+function updateDashboard() {
+  const payables = getFromStorage('payables');
+  const receivables = getFromStorage('receivables');
+  const items = getFromStorage('inventoryItems');
+  const invoices = getFromStorage('invoices');
+
+  let totalExpenses = payables.reduce((sum, p) => sum + p.amount, 0);
+  let totalRevenue = invoices.reduce((sum, i) => sum + i.total, 0);
+  let inventoryValue = items.reduce((sum, i) => sum + (i.qty * i.unitPrice), 0);
+  let outstandingAR = receivables.filter(r => r.status !== 'Paid').reduce((sum, r) => sum + r.amount, 0);
+  let outstandingAP = payables.filter(p => p.status !== 'Paid').reduce((sum, p) => sum + p.amount, 0);
+  let netProfit = totalRevenue - totalExpenses;
+
+  document.getElementById('totalRevenue').innerText = '$' + totalRevenue.toFixed(2);
+  document.getElementById('totalExpenses').innerText = '$' + totalExpenses.toFixed(2);
+  document.getElementById('inventoryValue').innerText = '$' + inventoryValue.toFixed(2);
+  document.getElementById('outstandingAR').innerText = '$' + outstandingAR.toFixed(2);
+  document.getElementById('outstandingAP').innerText = '$' + outstandingAP.toFixed(2);
+  document.getElementById('netProfit').innerText = '$' + netProfit.toFixed(2);
+}
+
+function showAlert(id, message) {
+  const alert = document.getElementById(id);
+  if (!alert) return;
+  alert.innerText = message;
+  alert.classList.add('show');
+  alert.classList.add('success');
+  setTimeout(() => {
+    alert.classList.remove('show');
+  }, 3000);
+}
+
+// ==================== INITIALIZATION ====================
+function init() {
+  setLanguage(currentLang);
+  
+  // Load company profile if exists
+  const profile = getFromStorage('companyProfile', 'null');
+  if (profile) {
+    document.getElementById('companyName').value = profile.name || '';
+    document.getElementById('businessType').value = profile.type || '';
+    document.getElementById('legalForm').value = profile.legal || '';
+    document.getElementById('country').value = profile.country || 'Guinea';
+    document.getElementById('currency').value = profile.currency || '';
+    document.getElementById('fiscalStart').value = profile.fiscalStart || '';
+    document.getElementById('address').value = profile.address || '';
+  } else {
+    // Clear form if no company selected
+    document.getElementById('companyName').value = '';
+    document.getElementById('address').value = '';
+  }
+  
+  loadCompanies();
+  loadAccounts();
+  loadPayables();
+  loadReceivables();
+  loadBankReconciliations();
+  loadSalesOrders();
+  loadInvoices();
+  loadCustomers();
+  loadPurchaseOrders();
+  loadVendors();
+  loadReceivings();
+  loadInventoryItems();
+  loadStockMovements();
+  loadBOMs();
+  loadFixedAssets();
+  loadDepreciations();
+  loadAutoJournals();
+  loadReports();
+  populateDropdowns();
+  updateDashboard();
+  
+  // Run automations
+  checkStockLevels();
+}
+
+init();
+</script>
+
+</body>
+</html>
